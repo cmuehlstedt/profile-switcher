@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.3 — 2026-12-26
+<!-- release: 2b90484a720868ab9b3bc9492699b4500bb8c97a -->
+
+Update the public download to version 1.4.2 with the Dock close/reopen fix (ISC-40–ISC-42).
+
 ## 1.4.2 — 2026-12-26
 <!-- release: 00aa043c0d6adb87a96a4f628e0d9edd7afdeda7 -->
 
