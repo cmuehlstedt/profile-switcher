@@ -23,6 +23,10 @@ let pending: { appPath: string; bundleId: string; name: string; icon: string; pa
 let mutation = false;
 let quitting = false;
 let tray: Tray;
+function showMainWindow() {
+  if (!win || win.isDestroyed()) return;
+  void app.dock?.show(); win.show(); win.focus();
+}
 type Foreground = { name: string; bundleId: string; appPath: string };
 let foreground: Foreground | null = null;
 async function detectForeground() {
@@ -48,10 +52,10 @@ async function showTray() {
   const items: Electron.MenuItemConstructorOptions[] = [{ label: current?.name || 'No active application', enabled: false }];
   if (entry) {
     for (const [i, profile] of entry.profiles.entries()) items.push({ label: profile.name, type: 'checkbox', checked: entry.active === i, enabled: !locked && entry.active !== i, click: () => void trayAction(async () => { const m = await metadata(entry.appPath); if (m.bundleId !== entry.bundleId) throw new Error('The app identity changed.'); if (await confirmSwitch(entry, i)) { const result = await engine.switch(entry.id, i); if (!result.launched) throw new Error(result.message); } }) });
-    items.push({ label: 'Add profile…', enabled: !locked, click: () => { if (mutation || engine?.busy || fatal) return; win.show(); win.focus(); win.webContents.send('new-profile', entry.id); } });
+    items.push({ label: 'Add profile…', enabled: !locked, click: () => { if (mutation || engine?.busy || fatal) return; showMainWindow(); win.webContents.send('new-profile', entry.id); } });
   }
-  else if (current) { const target = current; items.push({ label: 'Create profiles…', enabled: !locked, click: () => void trayAction(async () => { const draft = await prepareApp(target.appPath); win.show(); win.focus(); win.webContents.send('setup-app', draft); }) }); }
-  items.push({ type: 'separator' }, { label: 'Open Profile Switcher', click: () => { win.show(); win.focus(); } }, { label: 'Quit Profile Switcher', enabled: !locked, click: () => app.quit() });
+  else if (current) { const target = current; items.push({ label: 'Create profiles…', enabled: !locked, click: () => void trayAction(async () => { const draft = await prepareApp(target.appPath); showMainWindow(); win.webContents.send('setup-app', draft); }) }); }
+  items.push({ type: 'separator' }, { label: 'Open Profile Switcher', click: showMainWindow }, { label: 'Quit Profile Switcher', enabled: !locked, click: () => app.quit() });
   const menu = Menu.buildFromTemplate(items);
   tray.popUpContextMenu(menu);
   if (testMode && process.argv.some(arg => ['--tray-check', '--tray-create-check'].includes(arg))) {
@@ -118,7 +122,7 @@ async function prepareApp(appPath: string) {
   return pending;
 }
 async function confirmSwitch(entry: Entry, target: number) {
-  win.show();
+  showMainWindow();
   const answer = await dialog.showMessageBox(win, { type: 'question', title: 'Switch profile', message: `Switch ${entry.name} to ${entry.profiles[target].name}?`, detail: 'Save open documents first. The app will quit, its selected local data will be saved, and the other profile will open. Keychain, cloud settings, and files outside the selected folders are shared. Do not launch the app separately during switching.', buttons: ['Switch profile', 'Cancel'], defaultId: 0, cancelId: 1 });
   return answer.response === 0;
 }
@@ -173,7 +177,7 @@ function handlers() {
 }
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => { win?.show(); win?.focus(); });
+  app.on('second-instance', showMainWindow);
   app.on('before-quit', event => { if (mutation || engine?.busy) event.preventDefault(); else quitting = true; });
   app.whenReady().then(async () => {
     await detectForeground().catch(() => {});
@@ -191,7 +195,7 @@ else {
     const assets = path.join(app.getAppPath(), 'dist');
     const compactTest = testMode && process.argv.includes('--compact-test');
     win = new BrowserWindow({ width: compactTest ? 640 : 780, height: compactTest ? 520 : 590, minWidth: 640, minHeight: 520, title: 'Profile Switcher', titleBarStyle: 'hiddenInset', backgroundColor: '#17191f', webPreferences: { preload: path.join(assets, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false } });
-    win.on('close', event => { if (!quitting) { event.preventDefault(); if (!mutation && !engine?.busy) win.hide(); } });
+    win.on('close', event => { if (!quitting) { event.preventDefault(); if (!mutation && !engine?.busy) { win.hide(); app.dock?.hide(); } } });
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', e => e.preventDefault());
     win.webContents.session.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !details.url.startsWith('file:') && !details.url.startsWith('data:') && !details.url.startsWith('devtools:') }));
@@ -200,6 +204,13 @@ else {
     await win.loadFile(path.join(assets, 'index.html'));
     const trayImage = nativeImage.createFromPath(path.join(assets, 'tray.png')).resize({ width: 18, height: 18 }); trayImage.setTemplateImage(true);
     tray = new Tray(trayImage); tray.setToolTip('Profile Switcher');
+    if (testMode && process.argv.includes('--dock-check')) {
+      setTimeout(() => { win.close(); setTimeout(async () => {
+        console.log('Dock close check', JSON.stringify({visible:app.dock?.isVisible(),window:win.isVisible(),trayAlive:!tray.isDestroyed()}));
+        showMainWindow(); await new Promise(resolve => setTimeout(resolve,500));
+        console.log('Dock reopen check', JSON.stringify({visible:app.dock?.isVisible(),window:win.isVisible(),trayAlive:!tray.isDestroyed()})); app.quit();
+      },500); },1000);
+    }
     tray.on('click', () => void showTray()); tray.on('right-click', () => void showTray());
     if (testMode && process.argv.some(arg => ['--tray-check', '--tray-create-check'].includes(arg))) setTimeout(() => void showTray(), 1500);
     void detectForeground().catch(() => {});
@@ -207,6 +218,6 @@ else {
     const watcher = setInterval(async () => { if (detecting) return; detecting = true; try { await detectForeground(); } catch { /* a closed or unidentified app is resolved again when the menu opens */ } finally { detecting = false; } }, 1500);
     app.once('will-quit', () => clearInterval(watcher));
   });
-  app.on('activate', () => { win?.show(); });
+  app.on('activate', showMainWindow);
   app.on('window-all-closed', () => {});
 }

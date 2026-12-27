@@ -33,7 +33,7 @@ Use **Delete** beside an inactive profile to remove it after confirming its name
 - **Add profile:** Create more fresh profiles without changing the active settings.
 - **Switch:** Save any open documents, then choose a profile. Profile Switcher quits the selected app gracefully, saves its files, restores the destination profile and reopens it.
 - **Rename, Backups and Data & compatibility:** Manage profile names, view snapshots and review selected locations.
-- **Menu bar:** Switch the foreground app or select **Create profiles…**. Closing the window leaves the menu bar running. Choose **Quit Profile Switcher** to exit.
+- **Menu bar:** Switch the foreground app or select **Create profiles…**. Closing the window hides its Dock icon and leaves the menu bar running. **Open Profile Switcher** restores the window and Dock icon. Choose **Quit Profile Switcher** to exit.
 
 ## Compatibility and storage
 
