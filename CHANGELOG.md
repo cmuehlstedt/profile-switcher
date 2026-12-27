@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 — 2026-12-26
+<!-- release: fa4a5029c45cba64ac6d996ddc405d3636829a03 -->
+
+Add Delete profile with named confirmation and persistent Undo delete; protect active profiles, live files, snapshots and interrupted recovery (ISC-37–ISC-39).
+
 ## 1.3.1 — 2026-12-24
 <!-- release: fdf545fd732e94983dbf0a82da7d50f1a17ee382 -->
 
