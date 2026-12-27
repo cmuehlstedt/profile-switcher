@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 — 2026-12-26
+<!-- release: 9856420cc6293dfe56ad638d22cc3f2df443deb1 -->
+
+Update the public website to the verified Profile Switcher 1.4.0 installer (ISC-40, ISC-41).
+
 ## 1.4.0 — 2026-12-26
 <!-- release: fa4a5029c45cba64ac6d996ddc405d3636829a03 -->
 
