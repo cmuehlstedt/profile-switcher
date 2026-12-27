@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2 — 2026-12-26
+<!-- release: 00aa043c0d6adb87a96a4f628e0d9edd7afdeda7 -->
+
+Hide the window and Dock icon on close while retaining the menu bar; restore both when reopening (ISC-42).
+
 ## 1.4.1 — 2026-12-26
 <!-- release: 9856420cc6293dfe56ad638d22cc3f2df443deb1 -->
 
