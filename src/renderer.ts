@@ -33,8 +33,14 @@ function render() {
   const shown = apps.filter((a: any) => a.name.toLowerCase().includes(query.toLowerCase()));
   root.innerHTML = `<div class="shell"><aside><div class="sidebar-heading">Applications</div><label class="search">${svg('search')}<input id="search" placeholder="Search" value="${esc(query)}" aria-label="Find an application"></label><nav aria-label="Applications">${shown.map((a: any) => `<button class="nav-app ${a.id === selected ? 'selected' : ''}" data-select="${esc(a.id)}" ${a.id === selected ? 'aria-current="true"' : ''}>${icon(a)}<span>${esc(a.name)}<small>${esc(a.profiles[a.active].name)}</small></span></button>`).join('')}${apps.length && !shown.length ? '<p class="nav-empty">No matching apps.</p>' : ''}</nav><div class="bottom-bar"><button data-action="add" title="Add an application">${svg('plus')} Add app</button></div></aside><main><div class="titlebar"></div><div class="content">${state.fixture ? '<div class="fixture-note">Test data</div>' : ''}${error ? `<div class="notice error" role="alert">${svg('info')}<span>${esc(error)}</span><button data-action="dismiss" aria-label="Dismiss error">${svg('close')}</button></div>` : ''}${state.recovery ? `<div class="notice success" role="status">${svg('check')}<span>${esc(state.recovery)}</span></div>` : ''}${state.fatal ? `<div class="notice error" role="alert">${svg('info')}<span>${esc(state.fatal)}<p>Switching is paused. Saved profiles are retained.</p></span></div>` : ''}${current ? detail(current) : empty()}</div><div class="bottom-bar"><button data-action="backups" title="Open saved profiles">${svg('folder')} Backups</button>${current ? `<button data-action="rename">${svg('rename')} Rename</button>` : ''}</div></main></div>${draft ? setup() : ''}${renaming && current ? renameDialog(current) : ''}${busy ? '<div class="busy" role="status" aria-live="polite"><div class="spinner"></div><strong>Working…</strong><span>Respond to any app save or macOS permission dialog.</span></div>' : ''}`;
   if (current) {
+    root.querySelectorAll('.profile-row').forEach((row, i) => {
+      const remove = document.createElement('button'); remove.className = 'text-button'; remove.textContent = 'Delete'; remove.dataset.deleteProfile = String(i);
+      remove.setAttribute('aria-label', `Delete ${current.profiles[i].name}`); remove.disabled = i === current.active || !!state.fatal;
+      remove.title = i === current.active ? 'Switch to another profile before deleting this one' : 'Delete profile'; row.append(remove);
+    });
     const button = document.createElement('button'); button.className = 'text-button'; button.textContent = '+ Add profile'; button.dataset.action = 'new-profile'; button.disabled = !!state.fatal;
     root.querySelector('.profiles')?.after(button);
+    if (current.deletedProfiles?.length) { const undo = document.createElement('button'); undo.className = 'text-button'; undo.textContent = 'Undo delete'; undo.dataset.action = 'undo-delete'; undo.disabled = !!state.fatal; button.after(undo); }
   }
   if (creating && current) root.insertAdjacentHTML('beforeend', `<div class="overlay"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="new-profile-title"><div class="dialog-top"><h2 id="new-profile-title">Add profile</h2><button class="close" data-action="cancel" aria-label="Close setup">${svg('close')}</button></div><label class="field">Profile name<input id="new-name" maxlength="40" placeholder="New profile"></label><p class="setup-note">Starts fresh. Your current profile stays active.</p><div class="dialog-actions"><button class="secondary" data-action="cancel">Cancel</button><button class="primary" data-action="save-profile">Add profile</button></div></section></div>`);
   const nameField = document.getElementById('new-name') as HTMLInputElement;
@@ -55,6 +61,7 @@ async function run(work: () => Promise<void>) {
 }
 async function call(name: string, ...args: any[]) { const r = await api[name](...args); if (!r.ok) throw new Error(r.error); return r.value; }
 function bind() {
+  root.querySelectorAll<HTMLElement>('[data-delete-profile]').forEach(button => button.onclick = () => run(async () => { state = await call('deleteProfile', selected, Number(button.dataset.deleteProfile)); }));
   root.querySelectorAll<HTMLElement>('[data-select]').forEach(b => b.onclick = () => { selected = b.dataset.select!; error = ''; message = ''; render(); });
   root.querySelectorAll<HTMLElement>('[data-remove]').forEach(b => b.onclick = () => { syncDraft(); draft.paths.splice(Number(b.dataset.remove), 1); render(); });
   root.querySelectorAll<HTMLElement>('[data-switch]').forEach(b => b.onclick = () => run(async () => { const v = await call('switch', selected, Number(b.dataset.switch)); if (v) { state = v.state; if (!v.launched) error = v.message; } }));
@@ -63,6 +70,7 @@ function bind() {
   if (search) search.oninput = () => { const pos = search.selectionStart; query = search.value; render(); const s = document.getElementById('search') as HTMLInputElement; s.focus(); s.setSelectionRange(pos, pos); };
   root.querySelectorAll<HTMLElement>('[data-action]').forEach(b => b.onclick = () => {
     const action = b.dataset.action;
+    if (action === 'undo-delete') { run(async () => { state = await call('undoDelete', selected); }); return; }
     if (action === 'cancel') { draft = null; renaming = false; creating = false; render(); return; }
     if (action === 'new-profile') { creating = true; creatingName = ''; error = ''; render(); document.getElementById('new-name')?.focus(); return; }
     if (action === 'save-profile') { const name = input('new-name'); run(async () => { state = await call('addProfile', selected, name); creating = false; }); return; }

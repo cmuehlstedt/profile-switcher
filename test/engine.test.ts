@@ -16,6 +16,35 @@ beforeEach(async () => {
 afterEach(async () => { await fs.rm(base, { recursive: true, force: true }); });
 const add = (paths = [data], bundleId = 'example.fixture') => engine.add({ name: 'Fixture', appPath: `/Applications/${bundleId}.app`, bundleId, paths, names: ['Personal', 'Work'] });
 const read = () => fs.readFile(path.join(data, 'settings.json'), 'utf8');
+test('delete before active preserves live files and snapshots; persisted undo restores saved contents', async () => {
+  const e = await add();
+  await engine.addProfile(e.id, 'Third'); await engine.switch(e.id, 2);
+  const original = structuredClone(e.profiles[0]);
+  await fs.mkdir(data); await fs.writeFile(path.join(data,'settings.json'), 'third-live');
+  const count = launches; await engine.deleteProfile(e.id,0);
+  expect(e.active).toBe(1); expect(e.profiles.map(p=>p.name)).toEqual(['Work','Third']); expect(await read()).toBe('third-live'); expect(launches).toBe(count);
+  expect(await fs.readFile(path.join(root,'snapshots',e.id,original.snapshot!,'0','settings.json'),'utf8')).toBe('personal-original');
+  const loaded = await new Engine(root,library,host).init(); await loaded.restoreDeletedProfile(e.id);
+  expect(loaded.get(e.id).profiles[2]).toEqual(original); expect(loaded.get(e.id).active).toBe(1);
+  await loaded.switch(e.id,2); expect(await read()).toBe('personal-original');
+});
+test('deleting an inactive profile after active leaves active identity unchanged', async () => {
+  const e = await add(); await engine.addProfile(e.id,'Third'); await engine.deleteProfile(e.id,2);
+  expect(e.active).toBe(0); expect(e.profiles.map(p=>p.name)).toEqual(['Personal','Work']); expect(await read()).toBe('personal-original');
+});
+test('active, last, invalid, stale and pending-transaction deletions never mutate data', async () => {
+  const e = await add();
+  for(const index of [0,-1,2,0.5,NaN]) await expect(engine.deleteProfile(e.id,index)).rejects.toThrow();
+  await expect(engine.deleteProfile(e.id,1,{name:'wrong',snapshot:null,savedAt:null})).rejects.toThrow('changed');
+  await atomicJSON(engine.journalFile,{entryId:e.id});
+  await expect(engine.deleteProfile(e.id,1)).rejects.toThrow('recovery'); await fs.rm(engine.journalFile);
+  await engine.deleteProfile(e.id,1); await expect(engine.deleteProfile(e.id,0)).rejects.toThrow('at least one');
+  expect(await read()).toBe('personal-original'); expect(e.active).toBe(0); expect(e.profiles).toHaveLength(1);
+});
+test('delete shares the exclusive operation lock', async () => {
+  const e = await add(); engine.busy = true;
+  await expect(engine.deleteProfile(e.id,1)).rejects.toThrow('in progress'); expect(e.profiles).toHaveLength(2);
+});
 
 test('expanded profiles persist without changing existing pair snapshots or live data', async () => {
   const e = await add(); const original = structuredClone(e);

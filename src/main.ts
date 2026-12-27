@@ -158,6 +158,16 @@ function handlers() {
   }, true);
   route('rename', async (id: string, names: string[]) => { if (typeof id !== 'string' || !Array.isArray(names) || names.some(n => typeof n !== 'string')) throw new Error('Invalid names.'); await engine.rename(id, names); return view(); }, true);
   route('add-profile', async (id: string, name: string) => { if (typeof id !== 'string' || typeof name !== 'string') throw new Error('Invalid profile details.'); await engine.addProfile(id, name); return view(); }, true);
+  route('delete-profile', async (id: string, target: number) => {
+    if (typeof id !== 'string' || !Number.isSafeInteger(target)) throw new Error('Invalid profile.');
+    const entry = engine.get(id), profile = entry.profiles[target];
+    if (!profile || target === entry.active || entry.profiles.length === 1) throw new Error('Switch to another profile before deleting this profile.');
+    const expected = structuredClone(profile);
+    const answer = await dialog.showMessageBox(win, {type:'warning',message:`Delete “${profile.name}” from ${entry.name}?`,detail:'It will leave the profile list. Your active profile and live files stay unchanged. Saved files remain in Backups, and Undo delete restores the profile.',buttons:['Cancel','Delete profile'],defaultId:0,cancelId:0});
+    if (answer.response === 1) await engine.deleteProfile(id, target, expected);
+    const state = await view(); win.webContents.send('profiles-updated', state); return state;
+  }, true);
+  route('undo-delete', async (id: string) => { if (typeof id !== 'string') throw new Error('Invalid application.'); await engine.restoreDeletedProfile(id); return view(); }, true);
   route('open-active', async (id: string) => { await host.launch(engine.get(id)); return null; }, true);
   route('backups', async () => { const error = await shell.openPath(root); if (error) throw new Error(error); return null; });
 }

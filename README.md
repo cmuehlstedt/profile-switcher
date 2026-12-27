@@ -26,6 +26,8 @@ Releases are locally signed, not Apple-notarized. If macOS blocks the app, follo
 
 ## Use
 
+Use **Delete** beside an inactive profile to remove it after confirming its name. **Undo delete** restores it, including its saved settings, even after restarting. Active profiles are protected; switch away before deleting one. Live files and snapshot backups stay unchanged, so deletion does not reclaim disk space.
+
 - **Add app:** Select an installed application, name the initial profiles and review its detected settings files or folders. The first profile keeps the current settings; the second starts empty.
 - **Add location:** Include additional app-specific data from Application Support or Caches during setup.
 - **Add profile:** Create more fresh profiles without changing the active settings.

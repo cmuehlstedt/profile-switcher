@@ -3,7 +3,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 
 export type Profile = { name: string; snapshot: string | null; savedAt: string | null };
-export type Entry = { id: string; name: string; appPath: string; bundleId: string; paths: string[]; profiles: Profile[]; active: number; lastSwitched: string | null; compatibilityNote?: string };
+export type Entry = { id: string; name: string; appPath: string; bundleId: string; paths: string[]; profiles: Profile[]; active: number; lastSwitched: string | null; compatibilityNote?: string; deletedProfiles?: Profile[] };
 type State = { version: 1 | 2; apps: Entry[] };
 type Item = { live: string; stage: string; backup: string; existed: boolean; installAttempted: boolean };
 type Journal = { entryId: string; target: number; previousActive?: number; items: Item[]; phase: 'prepared' | 'committed' };
@@ -121,6 +121,32 @@ export class Engine {
       this.state.version = 2;
       try { await atomicJSON(this.stateFile, this.state); } catch (error) { this.state = before; throw error; }
       return entry;
+    });
+  }
+  async deleteProfile(id: string, target: number, expected?: Profile) {
+    return this.exclusive(async () => {
+      if (await exists(this.journalFile)) throw new Error('Finish interrupted-switch recovery before deleting profiles.');
+      const entry = this.get(id);
+      if (!Number.isSafeInteger(target) || target < 0 || target >= entry.profiles.length) throw new Error('Invalid profile.');
+      if (entry.profiles.length === 1) throw new Error('Keep at least one profile.');
+      if (entry.active === target) throw new Error('Switch to another profile before deleting the active profile.');
+      if (expected && JSON.stringify(expected) !== JSON.stringify(entry.profiles[target])) throw new Error('This profile changed. Refresh and try again.');
+      const before = structuredClone(this.state);
+      const [removed] = entry.profiles.splice(target, 1);
+      (entry.deletedProfiles ||= []).push(removed);
+      if (entry.active > target) entry.active--;
+      this.state.version = 2;
+      try { await atomicJSON(this.stateFile, this.state); } catch (error) { this.state = before; throw error; }
+    });
+  }
+  async restoreDeletedProfile(id: string) {
+    return this.exclusive(async () => {
+      if (await exists(this.journalFile)) throw new Error('Finish interrupted-switch recovery before restoring profiles.');
+      const entry = this.get(id);
+      if (!entry.deletedProfiles?.length) throw new Error('No deleted profile to restore.');
+      const before = structuredClone(this.state);
+      entry.profiles.push(entry.deletedProfiles.pop()!);
+      try { await atomicJSON(this.stateFile, this.state); } catch (error) { this.state = before; throw error; }
     });
   }
   async recover() {
