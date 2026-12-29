@@ -8,9 +8,21 @@ import { Engine, exists, type Entry } from './engine';
 import { macHost, plist } from './mac-host';
 import { bambuLocations } from './adapters';
 import { matchingApp } from './foreground';
+import { existsSync, realpathSync, writeSync } from 'node:fs';
+const testMode = process.argv.includes('--fixture');
+if (existsSync(path.join(process.resourcesPath, 'native-migration-fixture-only'))) {
+  const supplied = process.env.PROFILE_SWITCHER_FIXTURE_ROOT;
+  let isolated = false;
+  try { isolated = !!supplied && supplied.startsWith('/private/tmp/profile-switcher-fixture-') &&
+    supplied.includes('/work/') && realpathSync(supplied) === supplied; } catch { /* refuse */ }
+  if (!testMode || !isolated || !process.argv.includes('--use-mock-keychain')) {
+    writeSync(1, 'PROFILE_SWITCHER_ELECTRON_FIXTURE_ONLY_REJECTED\n');
+    process.exit(78);
+  }
+}
+if (testMode) app.commandLine.appendSwitch('use-mock-keychain');
 const exec = promisify(execFile);
 app.setName('Profile Switcher');
-const testMode = process.argv.includes('--fixture');
 const fixtureHome = process.env.PROFILE_SWITCHER_FIXTURE_ROOT;
 if (testMode && (!fixtureHome || !path.resolve(fixtureHome).includes('/work/'))) throw new Error('Fixture mode requires a disposable work directory.');
 if (testMode) app.setPath('userData', path.join(fixtureHome!, 'shell'));
@@ -202,6 +214,35 @@ else {
     handlers();
     Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'Profile Switcher', submenu: [{ role: 'about' }, { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { type: 'separator' }, { role: 'quit' }] }, { label: 'Edit', submenu: [{ role: 'undo' }, { role: 'redo' }, { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }] }, { label: 'Window', submenu: [{ role: 'minimize' }, { role: 'zoom' }, { role: 'front' }] }]));
     await win.loadFile(path.join(assets, 'index.html'));
+    // Synthetic acceptance hooks never use the default application profile.
+    if (testMode && process.argv.some(a => ['--benchmark', '--capture'].includes(a))) {
+      for (let i = 0; i < 200; i++) {
+        if (await win.webContents.executeJavaScript('!!document.querySelector(".profiles")')) break;
+        await new Promise(resolve => setTimeout(resolve, 25));
+      }
+      if (!await win.webContents.executeJavaScript('!!document.querySelector(".profiles")')) throw new Error('Synthetic view did not become ready.');
+      if (process.argv.includes('--capture')) await fs.writeFile(path.join(fixtureHome!, 'window.png'), (await win.webContents.capturePage()).toPNG());
+      if (process.argv.includes('--capture')) {
+        let capturing = false;
+        const timer = setInterval(async () => {
+          if (capturing || win.isDestroyed()) return;
+          capturing = true;
+          try {
+            const request = path.join(fixtureHome!, 'capture.request');
+            const record = await fs.lstat(request);
+            if (!record.isFile() || record.isSymbolicLink()) return;
+            await fs.unlink(request);
+            const destination = path.join(fixtureHome!, 'current-view.png');
+            await fs.writeFile(destination + '.tmp', (await win.webContents.capturePage()).toPNG());
+            await fs.rename(destination + '.tmp', destination);
+          } catch (error: any) {
+            if (error.code !== 'ENOENT') console.error('Synthetic capture unavailable.');
+          } finally { capturing = false; }
+        }, 200);
+        app.once('before-quit', () => clearInterval(timer));
+      }
+      await fs.writeFile(path.join(fixtureHome!, 'ready.json'), JSON.stringify({ ready: true, mockKeychain: app.commandLine.hasSwitch('use-mock-keychain') }));
+    }
     const trayImage = nativeImage.createFromPath(path.join(assets, 'tray.png')).resize({ width: 18, height: 18 }); trayImage.setTemplateImage(true);
     tray = new Tray(trayImage); tray.setToolTip('Profile Switcher');
     if (testMode && process.argv.includes('--dock-check')) {

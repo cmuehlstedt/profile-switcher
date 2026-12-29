@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "application": "Profile Switcher",
+  "version": "2.0.0",
+  "sourceBytesMatchTestedSnapshot": true,
+  "algorithm": "SHA256 of sorted UTF8(path + NUL + gitBlobID + LF) for the listed implementation/build/test/asset files",
+  "sha256": "38e997c15696c5572134fd6198df5b1a8e3a21758c31f80cd6293c6f1424e0d0",
+  "files": [
+    {
+      "path": ".editorconfig",
+      "blob": "9d08a1a828a3bd2d60de3952744df29f9add27fa"
+    },
+    {
+      "path": ".gitattributes",
+      "blob": "d0d6371de329ffb232ba2fb9b79732165a702be7"
+    },
+    {
+      "path": "AGENTS.md",
+      "blob": "b47bdeb07687eea3602680a031eb9171dfb40460"
+    },
+    {
+      "path": "build.ts",
+      "blob": "dae7e4c9748c88e43329059c5f5972e45338e156"
+    },
+    {
+      "path": "bun.lock",
+      "blob": "db09964ca05a9bf6c62c4d64698a3b9977690152"
+    },
+    {
+      "path": "bundle.ts",
+      "blob": "fc50aef2c8902179cd628abfe151dd81e3d1a334"
+    },
+    {
+      "path": "cloudflare.config.ts",
+      "blob": "3ff7ff08019d9cd26e2502a3d434b68d8cdec4a8"
+    },
+    {
+      "path": "docs/development.md",
+      "blob": "34cb9e66e7f3d35f17ed70207c9959cdca9aead7"
+    },
+    {
+      "path": "docs/images/profile-switcher.png",
+      "blob": "fb34ea0ad29d6999bbced6707bc16c781cd25685"
+    },
+    {
+      "path": "docs/storage-and-recovery.md",
+      "blob": "2138f177e6b813d7ca0b17576362080fe8e921b7"
+    },
+    {
+      "path": "docs/website.md",
+      "blob": "a51c9215c9221bd4b7bcdb81dfa6e11bdb5bb843"
+    },
+    {
+      "path": "icon.ts",
+      "blob": "06ed617aad98bfc2ab997a8b8fd1bbfbd3ad41c0"
+    },
+    {
+      "path": "import-bambu.ts",
+      "blob": "0a8c6877b1e3f936aa8227f44418b5f33cd6114e"
+    },
+    {
+      "path": "install.ts",
+      "blob": "8811113097c2e0cc4d29587977d6f22317464296"
+    },
+    {
+      "path": "native-check.ts",
+      "blob": "f88cf82a8533c7440b16ab7a85717faffcbd7b1f"
+    },
+    {
+      "path": "native/Package.swift",
+      "blob": "167e33943c6b01d84374ef5dc9555b05a1e26cb0"
+    },
+    {
+      "path": "native/Sources/FixtureEditor/main.swift",
+      "blob": "a73693f70ae2175035be621d6fa95f3e2329273a"
+    },
+    {
+      "path": "native/Sources/ProfileCore/Compatibility.swift",
+      "blob": "7c2f47168c81a0a76a7ac07bc3347b7ec2f77986"
+    },
+    {
+      "path": "native/Sources/ProfileCore/Engine.swift",
+      "blob": "63dca1e2bbabf3de1d8870827bc31b87c79d8cf0"
+    },
+    {
+      "path": "native/Sources/ProfileCrashFixture/main.swift",
+      "blob": "74f73d5da97af491c06a4e5e82de95720c223daa"
+    },
+    {
+      "path": "native/Sources/ProfileSwitcher/DialogButton.swift",
+      "blob": "3dff5ae5ed44efa4e2145ad45789b15953e015d8"
+    },
+    {
+      "path": "native/Sources/ProfileSwitcher/FixtureCapture.swift",
+      "blob": "d25821f8318bf3baaf1eddf2dc0b90bd6f4d437c"
+    },
+    {
+      "path": "native/Sources/ProfileSwitcher/ProfileInput.swift",
+      "blob": "7d1c9b89bac6ca031603a82f2ffda4ce77006ef9"
+    },
+    {
+      "path": "native/Sources/ProfileSwitcher/SystemCheck.swift",
+      "blob": "1801c5f9e6dd6b5734d89bd5062741b53955cd61"
+    },
+    {
+      "path": "native/Sources/ProfileSwitcher/main.swift",
+      "blob": "7f8cbf7ab44fdc48dd2ecd5381ebae41a03f4cca"
+    },
+    {
+      "path": "native/Tests/ProfileCoreTests/EngineTests.swift",
+      "blob": "14d8286cdb99b695bfc1f41f1c192e662d0689b3"
+    },
+    {
+      "path": "native/benchmark-root.test.ts",
+      "blob": "1b2bff0514a470d6a4cd5601b9f483048453e387"
+    },
+    {
+      "path": "native/benchmark-root.ts",
+      "blob": "873acad561a1a5d85c2904d2bf8bef456f3cf786"
+    },
+    {
+      "path": "native/benchmark.ts",
+      "blob": "bd1c5cb2bdcb457fd73b3193f485bda70ad10120"
+    },
+    {
+      "path": "native/build.ts",
+      "blob": "d869888efa389e35c48488d284dd7adf326a832c"
+    },
+    {
+      "path": "native/crash-fixture.ts",
+      "blob": "8e77617362855630123d1bcc5353dc5ece514358"
+    },
+    {
+      "path": "native/fixture-app.ts",
+      "blob": "8b222037c58a13f8346d47fb2a61743c24eee368"
+    },
+    {
+      "path": "native/fixture-positive.ts",
+      "blob": "17d224470ebc505b759e95f20139d99006b19c73"
+    },
+    {
+      "path": "native/fixture.ts",
+      "blob": "7a4965eb5e9d3826258c24a5ccbc0d20ac954e01"
+    },
+    {
+      "path": "native/process.test.ts",
+      "blob": "3c58fcbe2732102b437cffd129f1d615aa9376f9"
+    },
+    {
+      "path": "native/process.ts",
+      "blob": "0edfe36164753740f2dbc6c7758d21978726121d"
+    },
+    {
+      "path": "native/system-fixture.ts",
+      "blob": "a846c7a0fc410ee07b383e813f241b2c1b201c94"
+    },
+    {
+      "path": "native/upgrade-fixture.ts",
+      "blob": "af68ca5e3474edca0f45059364052536c9f68ef6"
+    },
+    {
+      "path": "native/verify-package.ts",
+      "blob": "10ac9e89eb7d4bbd70007474fe51779cd272af03"
+    },
+    {
+      "path": "native/verify.ts",
+      "blob": "f03daf5dd482119d2b035853487de327dcd82fc6"
+    },
+    {
+      "path": "package.json",
+      "blob": "f194908007ae1902c20f99f9b11a352a4314da3e"
+    },
+    {
+      "path": "package.ts",
+      "blob": "5fe0ea13dec43fb71318ab3d366b6291d5e5209f"
+    },
+    {
+      "path": "site/assets/icon.png",
+      "blob": "5167a1c995774997273375a5c34a746122694f5c"
+    },
+    {
+      "path": "site/build.ts",
+      "blob": "e71d7117fa3b7e1121bf4ef56da828277aa18e6f"
+    },
+    {
+      "path": "site/host.html",
+      "blob": "f7728a58c5cce94d491fc53d23156e608fdc4a41"
+    },
+    {
+      "path": "site/prepare-host.ts",
+      "blob": "3e10b93104c90f5da9ffa1990d6b07ef2776481c"
+    },
+    {
+      "path": "site/release.json",
+      "blob": "b34495fbd696cd7440ad66dd97da70a15d9ee48d"
+    },
+    {
+      "path": "site/serve.ts",
+      "blob": "b70c95d1478b9a7e7c9937aa187e7a0a5c47ed20"
+    },
+    {
+      "path": "site/style.ts",
+      "blob": "6576a2d42eee2a5cd0c45cf7431b71ca26e7d9f5"
+    },
+    {
+      "path": "src/adapters.ts",
+      "blob": "b1e4d68825eac83da557c4e161537309f47702ab"
+    },
+    {
+      "path": "src/engine.ts",
+      "blob": "8f1cfcdb9650bc08880613058a34226f88226a20"
+    },
+    {
+      "path": "src/foreground.ts",
+      "blob": "6b9b679173cef849f2ea1bd6214fecce60be3b3f"
+    },
+    {
+      "path": "src/mac-host.ts",
+      "blob": "205888c72991f4ffb76592e5e1b9b8d8ccabb4cd"
+    },
+    {
+      "path": "src/main.ts",
+      "blob": "85f5ae415cb98e894255073f57f91cd276cc4868"
+    },
+    {
+      "path": "src/migration.ts",
+      "blob": "eb763e7de3223e57ea1cf35ed48f32833838e887"
+    },
+    {
+      "path": "src/preload.ts",
+      "blob": "3cb36a20d2892f34c8603fea3c69b92aefd316b0"
+    },
+    {
+      "path": "src/renderer.ts",
+      "blob": "d2eba0f927731bce9e3a174e0468248ea9d1bd58"
+    },
+    {
+      "path": "src/style.css",
+      "blob": "ea2c328e1ec8b985cc4bbebec1d7ecca0e799710"
+    },
+    {
+      "path": "test/adapters.test.ts",
+      "blob": "0d98f894f5ff60a58732e4836db06ae052011a3a"
+    },
+    {
+      "path": "test/design.test.ts",
+      "blob": "1e3bd33aabf0ca177a055d973787ea574e063426"
+    },
+    {
+      "path": "test/engine.test.ts",
+      "blob": "5a614d2dc19976a90934d2716915f058f8dbc827"
+    },
+    {
+      "path": "test/foreground.test.ts",
+      "blob": "715b902ddb20a0a1a77b2be8e171094e3bca82df"
+    },
+    {
+      "path": "test/migration.test.ts",
+      "blob": "591e10ec0bee73e498a50d2dffba28f925c1e1d5"
+    },
+    {
+      "path": "test/native-fixture.ts",
+      "blob": "78b4979a01b3dc6ed6725d57d6412e43a9f1cb73"
+    },
+    {
+      "path": "test/site.test.ts",
+      "blob": "f7a70f8a297fc2e449f710e3afa7a19d8e571f08"
+    },
+    {
+      "path": "tsconfig.json",
+      "blob": "3c4eed32f033b978b7f4cb4a6b38f521a215d62e"
+    },
+    {
+      "path": "vite.config.ts",
+      "blob": "998930e3116531bc14ffe8b32d5aac643f8e564f"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+import {mkdtemp,mkdir,copyFile,writeFile,readFile} from 'node:fs/promises';
+import {execFileSync,spawn} from 'node:child_process';
+import {join,resolve} from 'node:path';
+import {Engine} from '../src/engine';
+const repo=resolve(import.meta.dir,'..'),runtime=await Bun.file(join(repo,'native/artifacts/runtime.json')).json(),root=await mkdtemp('/private/tmp/profile-switcher-fixture-host-');
+const app=join(root,'Fixture Editor.app'),mac=join(app,'Contents/MacOS'),res=join(app,'Contents/Resources');await mkdir(mac,{recursive:true});await mkdir(res,{recursive:true});await copyFile(join(runtime.binaryDirectory,'FixtureEditor'),join(mac,'FixtureEditor'));await writeFile(join(res,'config.json'),JSON.stringify({root}));
+const fields={CFBundleName:'Disposable Profile Fixture',CFBundleIdentifier:'local.profileswitcher.nativefixture',CFBundleExecutable:'FixtureEditor',CFBundlePackageType:'APPL',CFBundleVersion:'1',LSMinimumSystemVersion:'13.0',NSPrincipalClass:'NSApplication'};
+await writeFile(join(app,'Contents/Info.plist'),`<?xml version="1.0"?><plist version="1.0"><dict>${Object.entries(fields).map(([k,v])=>`<key>${k}</key><string>${v}</string>`).join('')}</dict></plist>`);
+execFileSync('/usr/bin/codesign',['--force','--deep','--sign','-',app],{stdio:'pipe'});
+const child=spawn(join(runtime.nativeApp,'Contents/MacOS/ProfileSwitcher'),['--fixture','--root',root,'--host-check','--target',app],{stdio:['ignore','pipe','pipe']});let diagnostic='';child.stderr.on('data',d=>diagnostic+=d);const status=await new Promise<number|null>((done,reject)=>{child.on('error',reject);child.on('exit',done);setTimeout(()=>{if(child.exitCode===null){child.kill('SIGTERM');reject(Error('Native host fixture timed out'));}},100_000).unref()});
+if(status!==0)throw Error(`Native fixture exited ${status}: ${diagnostic.slice(-500)}`);
+const checks=JSON.parse(await readFile(join(root,'host-results.json'),'utf8'));for(const name of ['freshProfile','gracefulQuitFlushed','roundTrip','quitRefusedWithoutReplacement','stoppedNormally'])if(checks[name]!==true)throw Error(`${name} failed`);
+const library=join(root,'Library'),engine=await new Engine(join(library,'Application Support/Host Check'),library,{running:async()=>false,stop:async()=>{},launch:async()=>{}}).init();const e=engine.state.apps[0];await engine.switch(e.id,0);const personal=await Bun.file(join(e.paths[0],'settings.json')).json();await engine.switch(e.id,1);const work=await Bun.file(join(e.paths[0],'settings.json')).json();checks.originalElectronReader=personal.profile==='personal'&&personal.quitSaved==='true'&&work.profile==='work'&&work.quitSaved==='true';if(!checks.originalElectronReader)throw Error('Original reader differs');
+await mkdir(join(repo,'native/evidence'),{recursive:true});await writeFile(join(repo,'native/evidence/host-fixture.json'),JSON.stringify(checks,null,2));console.log(JSON.stringify(checks));
