@@ -1,3 +1,11 @@
+# Profile Switcher Swift migration
+
+This migration branch includes the native SwiftUI/AppKit 2.0.0 preview. See the [native build and recovery guide](native/README.md) and [verification limits](native/VERIFICATION.md). The implementation and test bytes match the tested local Swift snapshot; private workstation audit records are excluded.
+
+The preserved Electron project documentation follows. Its existing release/download links refer to the original Electron distribution.
+
+---
+
 # Profile Switcher
 
 Profile Switcher is a macOS app for saving and switching between local profiles of compatible apps without changing macOS accounts. It saves the current settings, restores the selected profile and reopens the app.

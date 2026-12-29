@@ -9,6 +9,9 @@ work/
 .DS_Store
 .env
 .env.*
+native/.build/
+native/artifacts/
+native/evidence/
 *.pem
 *.key
 *.p12
@@ -18,3 +21,10 @@ snapshots/
 imports/
 state.json
 transaction.json
+
+# Machine-local migration review records
+/ISA.md
+/native/*-REVIEW.json
+/native/FINAL-VERIFICATION.json
+/native/UI-REBUILD.json
+/native/evidence/
