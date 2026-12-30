@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1 — 2026-12-29
+<!-- release: df35d4eafb25621c798235a2236266e9e4d65222 -->
+
+Website downloads now use the published native Swift 2.0.0 installer. Website release metadata and signing/platform notes are current; the native app bundle version remains 2.0.0.
+
 ## 1.4.3 — 2026-12-26
 <!-- release: 2b90484a720868ab9b3bc9492699b4500bb8c97a -->
 
