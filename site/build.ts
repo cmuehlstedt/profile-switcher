@@ -8,8 +8,8 @@ import { css } from './style';
 
 const directory = path.dirname(fileURLToPath(import.meta.url)), out = path.join(directory, 'dist');
 const release = JSON.parse(await fs.readFile(path.join(directory, 'release.json'), 'utf8'));
-if (!/^\d+\.\d+\.\d+$/.test(release.version) || !/^Profile-Switcher-[\d.]+-arm64\.dmg$/.test(release.file)) throw new Error('Invalid release metadata.');
-const repository = 'https://github.com/suitablebat9/profile-switcher';
+if (!/^\d+\.\d+\.\d+$/.test(release.version) || release.file !== `Profile-Switcher-${release.version}-arm64-preview.dmg`) throw new Error('Invalid release metadata.');
+const repository = 'https://github.com/cmuehlstedt/profile-switcher';
 const canonical = new URL(process.env.PROFILE_SWITCHER_SITE_URL || 'https://software.pcb-studios.com/profile-switcher/');
 if (canonical.protocol !== 'https:' || canonical.username || canonical.password || canonical.search || canonical.hash || !canonical.pathname.endsWith('/')) throw new Error('The canonical URL must be HTTPS with a trailing slash and no credentials.');
 const download = `${repository}/releases/download/v${release.version}/${release.file}`;
@@ -29,7 +29,7 @@ const content = h('div', { className: 'site' },
         h('h1', null, 'Your profiles,', h('br'), 'your apps.'),
         h('p', { className: 'lede' }, 'Save separate settings for compatible Mac apps, with no built-in profile limit. Switch without changing macOS accounts.'),
         h('div', { className: 'actions' }, link(download, 'Download for Mac ↓', 'download'), link('#install', 'Install', 'install-link')),
-        h('p', { className: 'requirements' }, `v${release.version} · Apple Silicon · macOS 13+`),
+        h('p', { className: 'requirements' }, `v${release.version} · Native Swift · Apple Silicon · macOS 13+`),
         h('p', { className: 'signing-note' }, 'Not Apple-notarized. ', link('#install', 'Installation notes.')),
         release.private ? h('p', { className: 'signing-note' }, 'GitHub repository access is required to download.') : null),
       h('figure', { className: 'app-figure' }, h('a', { href: './app-preview.png', 'aria-label': 'Open the full-size app screenshot' }, h('img', { className: 'app-preview', src: './app-preview.png', alt: 'Profile Switcher with School active and Personal saved, using sample app data.', width: 1280, height: 1040 })), h('figcaption', null, 'Actual app · sample profiles'))),

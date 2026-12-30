@@ -1,7 +1,7 @@
 {
-  "version": "1.4.2",
-  "file": "Profile-Switcher-1.4.2-arm64.dmg",
-  "sha256": "68ad55c118a59c9c83b062936a72ccba5f604edcf9eeebf54fdeababa1e26d3c",
-  "bytes": 131988642,
+  "version": "2.0.0",
+  "file": "Profile-Switcher-2.0.0-arm64-preview.dmg",
+  "sha256": "064a45b5e3c236902adca6d0768973e99f5dd14b7e5ab220e35951086df4bda3",
+  "bytes": 873305,
   "private": false
 }
