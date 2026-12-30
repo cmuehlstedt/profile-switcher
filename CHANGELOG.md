@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2 — 2026-12-29
+<!-- release: b6ebbc6e859f558d1e1f47c5751b4fa48a3f4de6 -->
+
+Keep website release checks runnable from a fresh checkout without locally built app artifacts. Native download remains Swift 2.0.0.
+
 ## 2.0.1 — 2026-12-29
 <!-- release: df35d4eafb25621c798235a2236266e9e4d65222 -->
 
