@@ -1,15 +1,9 @@
-# Profile Switcher verification scope
+# Verification scope
 
-The published application, build and test inputs are byte-identical to the locally tested Swift source snapshot. [PUBLIC-SOURCE.json](PUBLIC-SOURCE.json) records their Git blob IDs and a reproducible digest. This publication changes documentation and excludes private audit metadata; it does not claim a new CI or hardware run.
+Swift is the current implementation. The former Electron app, TypeScript engine/renderer tests, original-reader comparison and comparative resource benchmark are retired from the active graph; Git history retains them. The obsolete PUBLIC-SOURCE.json binding was removed because this cleanup changes build/test inputs.
 
-| Prior local suite | Passed |
-| --- | ---: |
-| Swift tests | 43 |
-| Bun tests | 53 |
-| Bun assertions | 235 |
+Run bun run verify for fresh results. It runs native XCTest and Bun tool/site tests, typecheck, native packaging, focused native legacy-import regressions,20 crash/restart cases,7 package checks and native fixture-only guard/load probes. GUI system/disposable-host checks are opt-in under --ui-fixtures and are not counted by the headless suite. Native upgrade tests verify legacy-format acceptance and preservation; they no longer claim comparison against an independently executing old engine.
 
-Normal/compact windows, profile dialogs and synthetic setup/file-picker flows. Complete menus, system alerts and private-profile adoption are not verified.
+The native XCTest suite contains43 cases. Exact fresh outcomes and command logs are local under native/evidence; no historical53-test TypeScript count is a current claim. Existing UI behavior/source is retained, but rendered acceptance, full system permission states, private-data adoption, reboot and other-platform runtime require separate evidence.
 
-Rendered checks were scoped comparisons, not proof of universal glyph/pixel identity. Full appearance variants, normal startup with private data, permission prompts, reboot/login and older-macOS/Intel runtime remain unverified. Detailed local measurements and audit receipts were delivered separately and are not embedded in this public source tree.
-
-Run the commands in the [native build guide](README.md) to produce fresh local results. No merge, release or default-branch replacement is represented by this migration branch.
+See [build and recovery](README.md). This source change does not install, launch private profiles, deploy the website or publish a release.

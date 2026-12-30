@@ -4,8 +4,8 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 const repo=resolve(import.meta.dir,'..'),out=mkdtempSync('/private/tmp/profile-switcher-native-build-'),art=join(repo,'native/artifacts');mkdirSync(art,{recursive:true});
 function run(cmd:string,args:string[]){return execFileSync(cmd,args,{cwd:repo,encoding:'utf8',stdio:['ignore','pipe','pipe']});}
-run(process.execPath,['icon.ts']);run(process.execPath,['build.ts']);
-console.log(run('/usr/bin/xcrun',['swift','build','--package-path','native','-c','release']));
+run(process.execPath,['icon.ts']);
+console.log(run('/usr/bin/xcrun',['swift','build','--package-path','native','-c','release','--jobs','2']));
 const bin=run('/usr/bin/xcrun',['swift','build','--package-path','native','-c','release','--show-bin-path']).trim();
 const fixtureTools=join(out,'fixture-tools');mkdirSync(fixtureTools);
 for(const name of ['FixtureEditor','ProfileCrashFixture'])copyFileSync(join(bin,name),join(fixtureTools,name));

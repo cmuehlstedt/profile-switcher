@@ -1,6 +1,6 @@
 # Storage and recovery
 
-Profile Switcher stores its database and snapshots in `~/Library/Application Support/Profile Switcher`.
+Native Profile Switcher stores its database and snapshots in `~/Library/Application Support/Profile Switcher/native-v1`. The parent directory is the legacy store; first adoption validates and copies its state without rewriting the source.
 
 The store has private directory permissions, but it isn't a separately encrypted vault. Selected app data can contain session information. Treat snapshots like the original application data: keep them private and out of Git repositories, issue attachments, and shared folders.
 

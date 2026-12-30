@@ -1,18 +1,18 @@
 {
   "name": "profile-switcher",
   "productName": "Profile Switcher",
-  "version": "1.4.3",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "main": "dist/main.cjs",
   "scripts": {
-    "build": "bun build.ts",
-    "test": "bun test",
+    "build": "bun native/build.ts",
+    "test": "swift test --package-path native --jobs 2 && bun test native test/site.test.ts",
     "typecheck": "tsc --noEmit",
-    "start": "electron .",
-    "package": "bun package.ts",
+    "start": "bun native/start.ts",
+    "package": "bun native/build.ts",
     "site:build": "bun site/build.ts",
-    "site:serve": "bun site/serve.ts"
+    "site:serve": "bun site/serve.ts",
+    "verify": "bun native/verify.ts"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "2.0.0-beta.v.5",
@@ -20,12 +20,10 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "cf": "1.0.0-beta.5",
-    "electron": "45.8.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.6",
     "typescript": "latest",
     "vite": "^8.4.6"
-  },
-  "trustedDependencies": ["electron"]
+  }
 }

@@ -9,3 +9,5 @@ for (const size of [16, 32, 128, 256, 512]) {
 }
 execFileSync('/usr/bin/iconutil', ['-c', 'icns', 'dist/AppIcon.iconset', '-o', 'dist/AppIcon.icns']);
 console.log('Built application icon.');
+
+await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 18 18"><g fill="none" stroke="black" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h14m-4-4 4 4-4 4M16 13H2m4-4-4 4 4 4"/></g></svg>')).png().toFile('dist/tray.png');

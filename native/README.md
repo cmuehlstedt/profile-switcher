@@ -1,23 +1,17 @@
-# Profile Switcher Swift preview
+# Native build and recovery
 
-This branch contains the native SwiftUI/AppKit implementation for version 2.0.0. Original Electron/TypeScript source remains available in this repository.
-
-## Build and verify
-
-Use macOS with Xcode command-line tools and Bun installed:
+The primary app is SwiftUI/AppKit2.0.0, targeting macOS13. Normal runtime has no Electron/Node/Bun dependency. Build tools require Xcode and Bun.
 
 ```sh
 bun install --frozen-lockfile
-bun native/build.ts
-bun native/verify.ts
+bun run test
+bun run typecheck
+bun run build
+bun run verify
 ```
 
-The builder produces the native application in a temporary build directory and DMG/ZIP previews under `native/artifacts`. Preview signing is ad hoc and unnotarized. Normal app runtime uses system frameworks; Bun is a build/test dependency. The deployment target is macOS13, and the preview distribution is Apple Silicon. Intel cross-compilation passed locally; Intel hardware and older-macOS runtime remain untested.
+The native builder signs in a private temporary directory, freezes disposable fixture tools separately, and emits DMG/ZIP containers in native/artifacts. Signing is ad hoc, not notarized. bun run start opens the built native app; package is an alias of the native build.
 
-## Data and recovery
+Existing state versions1/2 and opaque snapshots are imported into a separate native-v1 store after validation, with source preservation and retry protection. Keep prior app/store backups until recovery is verified. Snapshots remain unencrypted, matching the original format. Export recovery copy writes the original JSON/snapshot wire format; keep state.json and snapshots from the same export together. Never mix recovery copies or overwrite a live private store during testing.
 
-Quit the Electron app before normal adoption. Retain the original application and its data backup. Native stores use a separate versioned location; synthetic import, interrupted-write/restart and recovery checks were run. Actual private-data adoption and original permission prompts have not been tested. Original data formats and compatible recovery/export paths are preserved.
-
-Verification tools use disposable synthetic roots and guarded fixture-only applications. Never point fixture tools at private stores or open a normal distributable for a synthetic GUI review.
-
-See [verification scope](VERIFICATION.md), [parity scope](PARITY.md) and the [source binding](PUBLIC-SOURCE.json). Machine-local audit records and private execution history are intentionally not part of this public branch.
+Default verification is headless. Native GUI/host fixtures remain opt-in under bun native/verify.ts --ui-fixtures and use disposable roots only. Native signed fixture clones retain early argumentless exit78 protection; the retired Electron clone/comparator is no longer built. See [verification limits](VERIFICATION.md).

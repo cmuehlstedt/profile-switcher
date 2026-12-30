@@ -1,7 +1,5 @@
-# Profile Switcher parity scope
+# Compatibility scope
 
-The native implementation retains the original product identity, icon and supported workflows. The original Electron/TypeScript source is retained as the reference. Version 2.0.0 is a native preview.
+The native app preserves the original identity, icon, snapshot/state formats, supported workflows and recovery behavior. The old Electron/TypeScript implementation remains in Git history and is removed from the current tree.
 
-Normal/compact windows, profile dialogs and synthetic setup/file-picker flows. Complete menus, system alerts and private-profile adoption are not verified.
-
-Automated fixtures cover the behaviors named in the test sources; local rendered reviews cover only their observed states. Full appearance and behavior identity is not established. Test fixtures never establish that private-data adoption or untested hardware succeeds. See [verification](VERIFICATION.md) and [build/recovery guidance](README.md).
+Native tests cover synthetic registration, named profiles, round trips, refusal, imports and transactional recovery. Prior rendered comparisons describe only their historical observed states; this cleanup performs no new GUI comparison. The former original-app reader/comparator lane is retired explicitly, not counted as a fresh pass. Full visual/platform identity and actual private-profile adoption are unverified. See [verification](VERIFICATION.md).

@@ -1,8 +1,24 @@
 {
   "compilerOptions": {
-    "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler", "strict": true,
-    "esModuleInterop": true, "skipLibCheck": true, "lib": ["ES2022", "DOM"],
-    "types": ["bun"], "noEmit": true
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "bun"
+    ],
+    "noEmit": true
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "site/**/*.ts", "*.ts"]
+  "include": [
+    "test/**/*.ts",
+    "site/**/*.ts",
+    "*.ts",
+    "native/*.ts"
+  ]
 }

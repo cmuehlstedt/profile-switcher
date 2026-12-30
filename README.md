@@ -1,72 +1,21 @@
-# Profile Switcher Swift migration
-
-This migration branch includes the native SwiftUI/AppKit 2.0.0 preview. See the [native build and recovery guide](native/README.md) and [verification limits](native/VERIFICATION.md). The implementation and test bytes match the tested local Swift snapshot; private workstation audit records are excluded.
-
-The preserved Electron project documentation follows. Its existing release/download links refer to the original Electron distribution.
-
----
-
 # Profile Switcher
 
-Profile Switcher is a macOS app for saving and switching between local profiles of compatible apps without changing macOS accounts. It saves the current settings, restores the selected profile and reopens the app.
+Profile Switcher 2.0.0 is a native macOS SwiftUI/AppKit application for switching compatible applications between independent local profiles. It preserves named snapshots, transaction recovery, graceful quitting and the original profile formats. Normal runtime uses only system frameworks.
 
-[Download Profile Switcher](https://software.pcb-studios.com/profile-switcher/) · [Releases and checksums](https://github.com/suitablebat9/profile-switcher/releases/latest)
+## Build and run
 
-![Profile Switcher showing sample profiles](docs/images/profile-switcher.png)
-
-## Features
-
-- Save as many named profiles per app as needed, with no built-in profile limit.
-- Switch profiles from the app or menu bar. The menu bar detects the foreground app and offers its profiles.
-- Save the outgoing profile automatically before restoring another one.
-- Choose which local settings files and folders belong to each profile.
-- Keep recovery snapshots and recover from interrupted switches.
-
-## Install
-
-The Apple Silicon installer requires macOS 13 or later. It has been tested on macOS 27.2.1; other versions and Intel Macs have not been verified.
-
-1. Download the DMG from the [website](https://software.pcb-studios.com/profile-switcher/) or [GitHub Releases](https://github.com/suitablebat9/profile-switcher/releases/latest).
-2. Open the DMG and drag Profile Switcher to Applications.
-3. Open the app and select **Add app** to configure your first profiles.
-
-Releases are locally signed, not Apple-notarized. If macOS blocks the app, follow [Apple's instructions](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac) only if you trust the source.
-
-## Use
-
-Use **Delete** beside an inactive profile to remove it after confirming its name. **Undo delete** restores it, including its saved settings, even after restarting. Active profiles are protected; switch away before deleting one. Live files and snapshot backups stay unchanged, so deletion does not reclaim disk space.
-
-- **Add app:** Select an installed application, name the initial profiles and review its detected settings files or folders. The first profile keeps the current settings; the second starts empty.
-- **Add location:** Include additional app-specific data from Application Support or Caches during setup.
-- **Add profile:** Create more fresh profiles without changing the active settings.
-- **Switch:** Save any open documents, then choose a profile. Profile Switcher quits the selected app gracefully, saves its files, restores the destination profile and reopens it.
-- **Rename, Backups and Data & compatibility:** Manage profile names, view snapshots and review selected locations.
-- **Menu bar:** Switch the foreground app or select **Create profiles…**. Closing the window hides its Dock icon and leaves the menu bar running. **Open Profile Switcher** restores the window and Dock icon. Choose **Quit Profile Switcher** to exit.
-
-## Compatibility and storage
-
-Profile Switcher separates selected local files, not the entire macOS identity. Keychain credentials, cloud settings, standalone preference files, shared background services and files outside the selected locations remain shared. Separate account sign-ins are not guaranteed.
-
-Sandboxed apps, symbolic links, special files and secret environment files are refused. The selected app must quit fully before replacement; Profile Switcher never force-quits it. Foreground detection uses app identity and does not require Accessibility permission.
-
-Snapshots stay on the Mac and are not separately encrypted. They may contain session data and accumulate as profiles are switched. See [storage and recovery](docs/storage-and-recovery.md) for backup and recovery details.
-
-Existing profile pairs load unchanged. Adding more profiles upgrades the profile database to version 2; use the current app version, since older releases refuse this format.
-
-## Development
-
-Build on macOS with [Bun](https://bun.sh/) and Xcode Command Line Tools.
+Requires macOS13 or later, Xcode and Bun for development tooling.
 
 ```sh
-git clone https://github.com/suitablebat9/profile-switcher.git
-cd profile-switcher
 bun install --frozen-lockfile
+bun run test
 bun run typecheck
-bun test
 bun run build
 bun run start
 ```
 
-Quit an installed copy before running from source; both copies use the same profile store. The tests use disposable fixtures. For packaging, development and release details, see [development notes](docs/development.md) and [changelog](CHANGELOG.md).
+Build and package commands produce an ad-hoc signed app, ZIP and DMG under native/artifacts. The start command opens that native build. The app does not need Bun, Electron or Node at runtime. Do not point tests at private profiles.
 
-Profile Switcher uses Electron, React and TypeScript. Packaged apps include Electron and Chromium license notices. No project license has been selected.
+See [development](docs/development.md), [storage and recovery](docs/storage-and-recovery.md), [native verification scope](native/VERIFICATION.md) and [website maintenance](docs/website.md). Published historical releases and the deployed [download page](https://software.pcb-studios.com/profile-switcher/) are unchanged by this source cleanup; no new release or website deployment is implied.
+
+The previous implementation remains in Git history, not in the current application tree. React/Vite/Cloudflare development packages are used solely by the unchanged website tooling. Full visual/platform identity and actual private-profile adoption remain outside automated synthetic coverage.
