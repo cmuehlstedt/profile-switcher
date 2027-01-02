@@ -10,7 +10,7 @@ test('download links and access note match the release contract', async () => {
   expect(html).toContain(`https://github.com/cmuehlstedt/profile-switcher/releases/download/v${release.version}/${release.file}`);
   expect(html).toContain('Native Swift');
   if (release.private) expect(html).toContain('GitHub repository access is required'); else expect(html).not.toContain('GitHub repository access is required');
-  expect(html.toLowerCase()).not.toContain('bambu'); expect(html).toContain('Not Apple-notarized'); expect(html).toContain('Apple Silicon');
+  expect(html.toLowerCase()).not.toContain('bambu'); expect(html).toContain('Developer ID-signed and Apple-notarized'); expect(html).toContain('Apple Silicon');
   expect(html).not.toContain('works with every app'); expect(release.sha256).toMatch(/^[a-f0-9]{64}$/);
 });
 test('relative assets and internal anchors resolve', async () => {

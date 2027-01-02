@@ -8,7 +8,7 @@ import { css } from './style';
 
 const directory = path.dirname(fileURLToPath(import.meta.url)), out = path.join(directory, 'dist');
 const release = JSON.parse(await fs.readFile(path.join(directory, 'release.json'), 'utf8'));
-if (!/^\d+\.\d+\.\d+$/.test(release.version) || release.file !== `Profile-Switcher-${release.version}-arm64-preview.dmg`) throw new Error('Invalid release metadata.');
+if (!/^\d+\.\d+\.\d+$/.test(release.version) || release.file !== `Profile-Switcher-${release.version}-arm64-notarized.dmg`) throw new Error('Invalid release metadata.');
 const repository = 'https://github.com/cmuehlstedt/profile-switcher';
 const canonical = new URL(process.env.PROFILE_SWITCHER_SITE_URL || 'https://software.pcb-studios.com/profile-switcher/');
 if (canonical.protocol !== 'https:' || canonical.username || canonical.password || canonical.search || canonical.hash || !canonical.pathname.endsWith('/')) throw new Error('The canonical URL must be HTTPS with a trailing slash and no credentials.');
@@ -30,7 +30,7 @@ const content = h('div', { className: 'site' },
         h('p', { className: 'lede' }, 'Save separate settings for compatible Mac apps, with no built-in profile limit. Switch without changing macOS accounts.'),
         h('div', { className: 'actions' }, link(download, 'Download for Mac ↓', 'download'), link('#install', 'Install', 'install-link')),
         h('p', { className: 'requirements' }, `v${release.version} · Native Swift · Apple Silicon · macOS 13+`),
-        h('p', { className: 'signing-note' }, 'Not Apple-notarized. ', link('#install', 'Installation notes.')),
+        h('p', { className: 'signing-note' }, 'Developer ID-signed and Apple-notarized. ', link('#install', 'Installation notes.')),
         release.private ? h('p', { className: 'signing-note' }, 'GitHub repository access is required to download.') : null),
       h('figure', { className: 'app-figure' }, h('a', { href: './app-preview.png', 'aria-label': 'Open the full-size app screenshot' }, h('img', { className: 'app-preview', src: './app-preview.png', alt: 'Profile Switcher with School active and Personal saved, using sample app data.', width: 1280, height: 1040 })), h('figcaption', null, 'Actual app · sample profiles'))),
     h('section', { className: 'features' }, h('h2', null, 'What it does'), h('dl', { className: 'feature-list' }, ...sourceItems.map(([title, description]) => h('div', { key: title }, h('dt', null, title), h('dd', null, description))))),
@@ -40,7 +40,7 @@ const content = h('div', { className: 'site' },
         h('li', null, h('strong', null, 'Open the DMG.'), h('p', null, 'Download the installer from GitHub, open it, and drag Profile Switcher to Applications.')),
         h('li', null, h('strong', null, 'Add an application.'), h('p', null, 'Name the initial profiles and review the selected data locations. Your current settings become the first profile. Use Add profile to create more fresh profiles whenever you need them.')),
         h('li', null, h('strong', null, 'Choose a profile.'), h('p', null, 'Save any open documents, then switch. Use Profile Switcher instead of another folder-switching command for the same data.'))),
-        h('aside', { className: 'install-note' }, h('strong', null, 'If macOS blocks the app'), h('p', null, 'This release is locally signed, not Apple-notarized. Only open it if you trust the source. ', link('https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac', 'See Apple’s instructions.'))))),
+        h('aside', { className: 'install-note' }, h('strong', null, 'Installation and permissions'), h('p', null, 'The recommended download is Developer ID-signed and Apple-notarized. macOS may still request permissions.')))),
     h('section', { className: 'questions' }, h('h2', null, 'Before you use it'),
       question('Does it work with every app?', 'No. It switches selected local files, not the whole macOS identity. Keychain credentials, cloud settings, standalone macOS preference files, shared background services, and data elsewhere remain shared. Sandboxed apps and unsafe data locations are refused.'),
       question('Where are my profiles stored?', 'Snapshots stay in Profile Switcher’s local Application Support folder. They can contain app session data, so treat them as private. They are not separately encrypted, and snapshots are retained on every switch without automatic cleanup.'),
